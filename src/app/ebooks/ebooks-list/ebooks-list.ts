@@ -1,6 +1,8 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, OnInit,signal,effect } from '@angular/core';
 import { Ebook } from '../ebook';
 import { EbookService } from '../ebook-service';
+import { Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-ebooks-list',
@@ -10,20 +12,31 @@ import { EbookService } from '../ebook-service';
 })
 export class EbooksList implements OnInit {
   ebooks : Ebook[] = [];
-  //private ebookServc = inject(EbookService);
+  
 
-  constructor(private ebookSrvc : EbookService){
+  navigateTo = signal<string>('');
+
+  constructor(private ebookSrvc: EbookService, private router: Router) {
+    
+    effect(() => {
+      const route = this.navigateTo();
+      if (route) {
+        this.router.navigate([route]);
+      }
+    });
   }
 
-  deleteEbook(id : number){
-    this.ebookSrvc.deleteEbook(id);
+  goTo(route: string) {
+    this.navigateTo.set(route);
   }
 
   ngOnInit(): void {
     this.ebooks = this.ebookSrvc.getEbooks();
-    this.ebookSrvc.ebooksUpdated.subscribe(
-      (ebooks) => this.ebooks = ebooks
-    )
+    this.ebookSrvc.ebooksUpdated.subscribe((ebooks) => {
+    this.ebooks = ebooks;
+    });
   }
-
+deleteEbook(id: number) {
+  this.ebookSrvc.deleteEbook(id);
+}
 }

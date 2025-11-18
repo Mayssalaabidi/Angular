@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component ,signal,effect} from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { EbookService } from '../ebook-service';
 import { Router } from '@angular/router';
@@ -11,20 +11,25 @@ import { Router } from '@angular/router';
 })
 export class EbooksAdd {
 
-  constructor(private ebooksSrvc : EbookService, private router : Router){}
+  navigateTo = signal('');
 
-  addEbook(f : NgForm){
-    //console.log(f);
-    const newEbook = {
-      id : this.ebooksSrvc.getLastId() + 1,
-      title : f.value.title,
-      author : f.value.author,
-      price : +f.value.price
-    }
+constructor(private ebooksSrvc: EbookService, private router: Router) {
+  effect(() => {
+    const route = this.navigateTo();
+    if (route) this.router.navigate([route]);
+  });
+}
 
-    this.ebooksSrvc.addEbook(newEbook);
+addEbook(f: NgForm){
+  const newEbook = {
+    id: this.ebooksSrvc.getLastId() + 1,
+    title: f.value.title,
+    author: f.value.author,
+    price: +f.value.price
+  };
+  this.ebooksSrvc.addEbook(newEbook);
 
-    this.router.navigate(['/ebooks']);
-  }
+  this.navigateTo.set('/ebooks');
 
+}
 }

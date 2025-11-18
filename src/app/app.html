@@ -1,7 +1,7 @@
 <div class="container">
     <ul>
-        <li><a [routerLink]="['/']">Home</a>
-        <li><a [routerLink]="['/ebooks']">Ebooks</a></li>
+        <li><button (click)="goTo('/')">Home</button> 
+        <li><button (click)="goTo('/ebooks')">Ebooks</button></li>
     </ul>
     <router-outlet></router-outlet>
 </div>

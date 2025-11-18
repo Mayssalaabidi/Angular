@@ -1,8 +1,7 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { EbookService } from '../ebook-service';
+import { Component,signal,effect ,OnInit} from '@angular/core';
 import { Ebook } from '../ebook';
-
+import { EbookService } from '../ebook-service';
+import { Router, ActivatedRoute} from '@angular/router';
 @Component({
   selector: 'app-ebooks-edit',
   standalone : false,
@@ -10,29 +9,35 @@ import { Ebook } from '../ebook';
   styleUrl: './ebooks-edit.css'
 })
 export class EbooksEdit implements OnInit {
-  ebook : Ebook = {
-    id : 0,
-    title : "",
-    author : "",
-    price : 0
-  }
+  ebook: Ebook = { id: 0, title: '', author: '', price: 0 };
+  navigateTo = signal('');
+  
 
-  constructor(
-    private activatedRoute : ActivatedRoute,
-    private service : EbookService,
-    private router : Router){}
-  
-  editEbook(){
-    this.service.editEbook(this.ebook);
-    this.router.navigate(['/ebooks']);
+constructor(
+    private route: ActivatedRoute,
+    private service: EbookService,
+    private router: Router
+  ) {
+    effect(() => {
+      const route = this.navigateTo();
+      if (route) this.router.navigate([route]);
+    });
   }
-  
   ngOnInit(): void {
-    const id = this.activatedRoute.snapshot.paramMap.get('id');
-    //console.log(id);
-    const ebookToEdit = this.service.getEbookById(+id!);
-    if(ebookToEdit != undefined)
-      this.ebook = ebookToEdit;
-  }
+    
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    const found = this.service.getEbookById(id);
 
+    if (found) {
+      
+      this.ebook = { ...found };
+    }
+}
+editEbook(): void {
+    
+    this.service.editEbook(this.ebook);
+
+  
+    this.navigateTo.set('/ebooks');
+  }
 }

@@ -1,6 +1,6 @@
-<h2>Liste des ebooks </h2>
+<h2>Liste des ebooks</h2>
 
-<button class="btn btn-primary" [routerLink]="['/ebooks', 'add']">Ajouter un livre</button>
+<button class="btn btn-primary" (click)="goTo('/ebooks/add')">Ajouter un livre</button>
 
 <table class="table">
   <thead>
@@ -14,16 +14,17 @@
   </thead>
   <tbody>
     @for (ebook of ebooks; track ebook.id) {
-        <tr>
-        <th scope="row">{{ebook.id}}</th>
-        <td>{{ebook.title}}</td>
-        <td>{{ebook.author}}</td>
-        <td>{{ebook.price}}</td>
-        <td>
-          <button class="btn btn-success" [routerLink]="['/ebooks', 'edit', ebook.id]">Editer</button> &nbsp;
-          <button class="btn btn-danger" (click)="deleteEbook(ebook.id)">Supprimer</button>
-        </td>
-        </tr>
+    <tr>
+      <th scope="row">{{ ebook.id }}</th>
+      <td>{{ ebook.title }}</td>
+      <td>{{ ebook.author }}</td>
+      <td>{{ ebook.price }}</td>
+      <td>
+        <button class="btn btn-success" (click)="goTo('/ebooks/edit/' + ebook.id)">Editer</button>
+        &nbsp;
+        <button class="btn btn-danger" (click)="deleteEbook(ebook.id)">Supprimer</button>
+      </td>
+    </tr>
     }
   </tbody>
 </table>
